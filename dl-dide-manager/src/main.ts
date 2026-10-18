@@ -1,23 +1,25 @@
-import { app, BrowserWindow } from 'electron';
-import path from 'node:path';
-import started from 'electron-squirrel-startup';
+import { dialog, ipcMain, app, BrowserWindow } from "electron";
+import path from "path";
+import started from "electron-squirrel-startup";
+import { loadConfig, saveConfig } from "./main/config";
+import { checkGame, installBase } from "./main/game";
+import { readMods, setModEnabled } from "./main/modsIni";
+import { isGameFolder } from "./main/game";
 
-// Handle creating/removing shortcuts on Windows when installing/uninstalling.
+// Cierra la app durante la instalación en Windows (viene de la plantilla)
 if (started) {
   app.quit();
 }
 
 const createWindow = () => {
-  // Create the browser window.
   const mainWindow = new BrowserWindow({
-    width: 800,
-    height: 600,
+    width: 900,
+    height: 650,
     webPreferences: {
-      preload: path.join(__dirname, 'preload.cjs'),
+      preload: path.join(__dirname, "preload.js"),
     },
   });
 
-  // and load the index.html of the app.
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
   } else {
@@ -26,33 +28,61 @@ const createWindow = () => {
     );
   }
 
-  // Open the DevTools.
   mainWindow.webContents.openDevTools();
 };
 
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-// Some APIs can only be used after this event occurs.
-app.whenReady().then(() => {
-  createWindow();
+// ---- Handlers IPC (fuera de createWindow) ----
 
-  // On OS X it's common to re-create a window in the app when the
-  // dock icon is clicked and there are no other windows open.
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
-    }
-  });
+ipcMain.handle("config:get", () => loadConfig());
+
+ipcMain.handle("game:select-folder", async () => {
+  const r = await dialog.showOpenDialog({ properties: ["openDirectory"] });
+  if (r.canceled) return { ok: false, reason: "cancelled" };
+  const dir = r.filePaths[0];
+  if (!(await isGameFolder(dir))) return { ok: false, reason: "invalid" };
+  await saveConfig({ gameDir: dir });
+  return { ok: true, dir };
 });
 
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
-    app.quit();
-  }
+ipcMain.handle("game:status", async () => {
+  const { gameDir } = await loadConfig();
+  return gameDir ? checkGame(gameDir) : null;
 });
 
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and import them here.
+ipcMain.handle("game:install-base", async () => {
+  const { gameDir } = await loadConfig();
+  if (!gameDir) throw new Error("No hay carpeta del juego");
+  await installBase(gameDir, path.join(__dirname, "resources")); // provisional
+});
+
+ipcMain.handle("mods:list", async () => {
+  const { gameDir } = await loadConfig();
+  if (!gameDir) return [];
+  const s = await checkGame(gameDir);
+  return readMods(path.join(s.dwDir, "dide_mod.ini"), s.modsDir);
+});
+
+ipcMain.handle(
+  "mods:set-enabled",
+  async (_e, name: string, enabled: boolean) => {
+    const { gameDir } = await loadConfig();
+    if (!gameDir) return;
+    const s = await checkGame(gameDir);
+    await setModEnabled(
+      path.join(s.dwDir, "dide_mod.ini"),
+      s.modsDir,
+      name,
+      enabled,
+    );
+  },
+);
+
+app.on("ready", createWindow);
+
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();
+});
+
+app.on("activate", () => {
+  if (BrowserWindow.getAllWindows().length === 0) createWindow();
+});

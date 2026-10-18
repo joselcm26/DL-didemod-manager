@@ -12,8 +12,13 @@
  * https://electronjs.org/docs/tutorial/security
  */
 
-import './index.css';
+import "./index.css";
 
-console.log(
-  '👋 This message is being logged by the renderer process, included via Vite',
-);
+//Constants
+const btn = document.getElementById("select")!;
+const out = document.getElementById("path")!;
+
+btn.addEventListener("click", async () => {
+  const folder = await window.api.selectFolder();
+  out.textContent = folder ?? "Cancelado";
+});
