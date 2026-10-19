@@ -13,12 +13,7 @@
  */
 
 import "./index.css";
+import { createRoot } from "react-dom/client";
+import App from "./App";
 
-//Constants
-const btn = document.getElementById("select")!;
-const out = document.getElementById("path")!;
-
-btn.addEventListener("click", async () => {
-  const folder = await window.api.selectFolder();
-  out.textContent = folder ?? "Cancelado";
-});
+createRoot(document.getElementById("root")!).render(<App />);

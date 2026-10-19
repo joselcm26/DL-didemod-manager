@@ -1,8 +1,17 @@
 export {};
 
-// Extend the Window interface to include the api property
 declare global {
   interface Window {
-    api: { selectFolder: () => Promise<string | null> };
+    api: {
+      getConfig: () => Promise<{ gameDir: string | null }>;
+      selectFolder: () => Promise<
+        | { ok: true; dir: string }
+        | { ok: false; reason: "cancelled" | "invalid" }
+      >;
+      getStatus: () => Promise<{ hasIni: boolean; hasDll: boolean } | null>;
+      installBase: () => Promise<void>;
+      listMods: () => Promise<{ name: string; enabled: boolean }[]>;
+      setModEnabled: (name: string, enabled: boolean) => Promise<void>;
+    };
   }
 }
