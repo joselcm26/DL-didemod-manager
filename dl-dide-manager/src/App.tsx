@@ -56,9 +56,23 @@ export default function App() {
     }
   };
 
+  const handleAdd = async () => {
+    try {
+      const r = await window.api.addMod();
+      if (r.ok) {
+        setError(null);
+        setMods(await window.api.listMods());
+      }
+    } catch (e) {
+      setError("No se pudo añadir el mod: " + (e as Error).message);
+    }
+  };
+
   return (
     <main className="min-h-screen bg-zinc-900 text-zinc-100 p-8">
-      <h1 className="text-2xl font-semibold mb-6">Dying Light Mod Manager</h1>
+      <h1 className="text-2xl font-semibold mb-6">
+        Dying Light DideMod Manager
+      </h1>
 
       {error && (
         <p className="mb-4 rounded bg-red-500/20 px-3 py-2 text-red-300">
@@ -110,6 +124,12 @@ export default function App() {
           {mods.length === 0 && (
             <p className="text-zinc-400">Todavía no hay mods instalados.</p>
           )}
+          <button
+            onClick={handleAdd}
+            className="mb-4 rounded bg-amber-500 px-4 py-2 font-medium text-black hover:bg-amber-400"
+          >
+            Añadir mod (.pak)
+          </button>
           <ul className="space-y-2">
             {mods.map((m) => (
               <li

@@ -12,6 +12,7 @@ declare global {
       installBase: () => Promise<void>;
       listMods: () => Promise<{ name: string; enabled: boolean }[]>;
       setModEnabled: (name: string, enabled: boolean) => Promise<void>;
+      addMod: () => Promise<{ ok: boolean; count?: number; reason?: string }>;
     };
   }
 }

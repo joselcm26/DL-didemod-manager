@@ -7,10 +7,13 @@ import { contextBridge, ipcRenderer } from "electron";
 contextBridge.exposeInMainWorld("api", {
   selectFolder: (): Promise<string | null> =>
     ipcRenderer.invoke("game:select-folder"),
+  getStatus: () => ipcRenderer.invoke("game:status"),
   getGameStatus: (): Promise<any | null> => ipcRenderer.invoke("game:status"),
   installBase: (): Promise<void> => ipcRenderer.invoke("game:install-base"),
   getConfig: (): Promise<any> => ipcRenderer.invoke("config:get"),
   listMods: (): Promise<any[]> => ipcRenderer.invoke("mods:list"),
   setModEnabled: (name: string, enabled: boolean): Promise<void> =>
     ipcRenderer.invoke("mods:set-enabled", name, enabled),
+  addMod: (name: string, zipPath: string): Promise<void> =>
+    ipcRenderer.invoke("mods:add", name, zipPath),
 });

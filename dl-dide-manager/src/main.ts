@@ -3,7 +3,7 @@ import path from "path";
 import started from "electron-squirrel-startup";
 import { loadConfig, saveConfig } from "./main/config";
 import { checkGame, installBase } from "./main/game";
-import { readMods, setModEnabled } from "./main/modsIni";
+import { readMods, setModEnabled, addMod } from "./main/modsIni";
 import { isGameFolder } from "./main/game";
 
 // Cierra la app durante la instalación en Windows (viene de la plantilla)
@@ -52,14 +52,17 @@ ipcMain.handle("game:status", async () => {
 ipcMain.handle("game:install-base", async () => {
   const { gameDir } = await loadConfig();
   if (!gameDir) throw new Error("No hay carpeta del juego");
-  await installBase(gameDir, path.join(__dirname, "resources")); // provisional
+  const resourcesDir = app.isPackaged
+    ? path.join(process.resourcesPath, "resources")
+    : path.join(app.getAppPath(), "resources");
+  await installBase(gameDir, resourcesDir);
 });
 
 ipcMain.handle("mods:list", async () => {
   const { gameDir } = await loadConfig();
   if (!gameDir) return [];
   const s = await checkGame(gameDir);
-  return readMods(path.join(s.dwDir, "dide_mod.ini"), s.modsDir);
+  return readMods(s.iniPath, s.modsDir);
 });
 
 ipcMain.handle(
@@ -68,14 +71,23 @@ ipcMain.handle(
     const { gameDir } = await loadConfig();
     if (!gameDir) return;
     const s = await checkGame(gameDir);
-    await setModEnabled(
-      path.join(s.dwDir, "dide_mod.ini"),
-      s.modsDir,
-      name,
-      enabled,
-    );
+    await setModEnabled(s.iniPath, s.modsDir, name, enabled);
   },
 );
+
+// el usuario elige uno o varios .pak, se copian a DW\mods y se registran en el .ini
+ipcMain.handle("mods:add", async () => {
+  const { gameDir } = await loadConfig();
+  if (!gameDir) return { ok: false, reason: "no-game" };
+  const r = await dialog.showOpenDialog({
+    properties: ["openFile", "multiSelections"],
+    filters: [{ name: "Mods de Dying Light", extensions: ["pak"] }],
+  });
+  if (r.canceled) return { ok: false, reason: "cancelled" };
+  const s = await checkGame(gameDir);
+  for (const file of r.filePaths) await addMod(s.iniPath, s.modsDir, file);
+  return { ok: true, count: r.filePaths.length };
+});
 
 app.on("ready", createWindow);
 
