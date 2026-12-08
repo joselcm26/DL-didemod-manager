@@ -73,7 +73,9 @@ export default function App() {
       <h1 className="text-2xl font-semibold mb-6">
         Dying Light DideMod Manager
       </h1>
-
+      <span className="mb-6 block text-sm text-zinc-400">
+        Edita o añade mods con el juego cerrado.
+      </span>
       {error && (
         <p className="mb-4 rounded bg-red-500/20 px-3 py-2 text-red-300">
           {error}
