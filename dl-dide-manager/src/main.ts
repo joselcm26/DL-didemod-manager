@@ -16,10 +16,21 @@ if (started) {
   app.quit();
 }
 
+// Carpeta "resources" del proyecto (dev) o la copiada junto al ejecutable (empaquetado)
+const resourcesDir = () =>
+  app.isPackaged
+    ? path.join(process.resourcesPath, "resources")
+    : path.join(app.getAppPath(), "resources");
+
 const createWindow = () => {
   const mainWindow = new BrowserWindow({
     width: 900,
     height: 650,
+    // En Windows el .ico (recortado y con tamaños pequeños) se ve mejor en la barra de tareas
+    icon: path.join(
+      resourcesDir(),
+      process.platform === "win32" ? "logo-2.ico" : "logo-2.png",
+    ),
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
     },
@@ -65,10 +76,7 @@ ipcMain.handle("game:status", async () => {
 ipcMain.handle("game:install-base", async () => {
   const { gameDir } = await loadConfig();
   if (!gameDir) throw new Error("No hay carpeta del juego");
-  const resourcesDir = app.isPackaged
-    ? path.join(process.resourcesPath, "resources")
-    : path.join(app.getAppPath(), "resources");
-  await installBase(gameDir, resourcesDir);
+  await installBase(gameDir, resourcesDir());
 });
 
 ipcMain.handle("mods:list", async () => {

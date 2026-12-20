@@ -10,13 +10,17 @@ import { FuseV1Options, FuseVersion } from '@electron/fuses';
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
+    // Sin extensión: el empaquetador elige .ico (Windows), .icns (macOS) o .png (Linux)
+    icon: './resources/logo-2',
+    // Copia la carpeta a <app>/resources/resources (lo que espera main.ts al empaquetar)
+    extraResource: ['./resources'],
   },
   rebuildConfig: {},
   makers: [
-    new MakerSquirrel({}),
+    new MakerSquirrel({ setupIcon: './resources/logo-2.ico' }),
     new MakerZIP({}, ['darwin']),
-    new MakerRpm({}),
-    new MakerDeb({}),
+    new MakerRpm({ options: { icon: './resources/logo-2.png' } }),
+    new MakerDeb({ options: { icon: './resources/logo-2.png' } }),
   ],
   plugins: [
     new VitePlugin({
