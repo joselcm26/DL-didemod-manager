@@ -24,8 +24,8 @@ const resourcesDir = () =>
 
 const createWindow = () => {
   const mainWindow = new BrowserWindow({
-    width: 900,
-    height: 650,
+    width: 600,
+    height: 700,
     // En Windows el .ico (recortado y con tamaños pequeños) se ve mejor en la barra de tareas
     icon: path.join(
       resourcesDir(),
