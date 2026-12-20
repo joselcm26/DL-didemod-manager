@@ -1,4 +1,4 @@
-import { dialog, ipcMain, app, BrowserWindow } from "electron";
+import { dialog, ipcMain, app, BrowserWindow, shell } from "electron";
 import path from "path";
 import started from "electron-squirrel-startup";
 import {
@@ -38,6 +38,13 @@ const createWindow = () => {
 
   // Quita la barra de menú por defecto (File, Edit, View...) en Windows y Linux
   mainWindow.removeMenu();
+
+  // Los enlaces externos (target="_blank") se abren en el navegador del sistema,
+  // no en una ventana nueva de Electron. Solo se permiten http/https.
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+    return { action: "deny" };
+  });
 
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);

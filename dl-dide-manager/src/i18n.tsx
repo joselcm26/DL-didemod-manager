@@ -45,6 +45,13 @@ const es = {
   cancel: "Cancelar",
   delete: "Eliminar",
   deleteError: "No se pudo eliminar el mod (¿está el juego abierto?): ",
+
+  about: "Información",
+  aboutTitle: "Acerca de",
+  aboutCreatedBy: (author: ReactNode) => <>Creado por {author}.</>,
+  aboutOpenSource:
+    "Es un proyecto de código abierto: puedes ver el código, informar de errores o contribuir en el repositorio.",
+  close: "Cerrar",
 };
 
 export type Dict = typeof es;
@@ -85,6 +92,13 @@ const en: Dict = {
   cancel: "Cancel",
   delete: "Delete",
   deleteError: "Couldn't delete the mod (is the game running?): ",
+
+  about: "Information",
+  aboutTitle: "About",
+  aboutCreatedBy: (author: ReactNode) => <>Created by {author}.</>,
+  aboutOpenSource:
+    "This is an open-source project: you can browse the code, report bugs or contribute in the repository.",
+  close: "Close",
 };
 
 const dictionaries: Record<Lang, Dict> = { es, en };
