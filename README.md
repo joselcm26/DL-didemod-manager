@@ -6,6 +6,10 @@ Gestor de escritorio para los mods de **Dying Light** que se cargan con **DideMo
 
 Disponible en **español** e **inglés**.
 
+<p align="center">
+  <img src="dl-dide-manager/docs/screenshot-app-example-1.png" alt="Ventana de DL DideMod Manager con la carpeta del juego y la lista de mods, cada uno con su interruptor y botón de eliminar" width="450">
+</p>
+
 > [!NOTE]
 > Proyecto no oficial y sin relación con Techland. *Dying Light* es una marca de Techland.
 

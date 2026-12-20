@@ -6,6 +6,10 @@ Desktop manager for **Dying Light** mods loaded with **DideMod**. Install DideMo
 
 Available in **English** and **Spanish**.
 
+<p align="center">
+  <img src="dl-dide-manager/docs/screenshot-app-example-en-1.png" alt="DL DideMod Manager window showing the game folder and the mod list, each mod with its toggle and delete button" width="450">
+</p>
+
 > [!NOTE]
 > Unofficial project, not affiliated with Techland. *Dying Light* is a trademark of Techland.
 
