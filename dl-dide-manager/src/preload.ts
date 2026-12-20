@@ -16,4 +16,5 @@ contextBridge.exposeInMainWorld("api", {
     ipcRenderer.invoke("mods:set-enabled", name, enabled),
   addMod: (name: string, zipPath: string): Promise<void> =>
     ipcRenderer.invoke("mods:add", name, zipPath),
+  removeMod: (name: string) => ipcRenderer.invoke("mods:remove", name),
 });

@@ -3,7 +3,7 @@ import path from "path";
 import started from "electron-squirrel-startup";
 import { loadConfig, saveConfig } from "./main/config";
 import { checkGame, installBase } from "./main/game";
-import { readMods, setModEnabled, addMod } from "./main/modsIni";
+import { readMods, setModEnabled, addMod, removeMod } from "./main/modsIni";
 import { isGameFolder } from "./main/game";
 
 // Cierra la app durante la instalación en Windows (viene de la plantilla)
@@ -87,6 +87,14 @@ ipcMain.handle("mods:add", async () => {
   const s = await checkGame(gameDir);
   for (const file of r.filePaths) await addMod(s.iniPath, s.modsDir, file);
   return { ok: true, count: r.filePaths.length };
+});
+
+// el usuario elige un .pak, se borra de DW\mods y se quita del .ini
+ipcMain.handle("mods:remove", async (_e, name: string) => {
+  const { gameDir } = await loadConfig();
+  if (!gameDir) return;
+  const s = await checkGame(gameDir);
+  await removeMod(s.iniPath, s.modsDir, name);
 });
 
 app.on("ready", createWindow);

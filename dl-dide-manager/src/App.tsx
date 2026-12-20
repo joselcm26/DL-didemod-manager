@@ -7,6 +7,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>("loading");
   const [mods, setMods] = useState<Mod[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [toDelete, setToDelete] = useState<string | null>(null);
 
   // Decide qué pantalla mostrar según el estado actual
   const refresh = async () => {
@@ -66,6 +67,22 @@ export default function App() {
     } catch (e) {
       setError("No se pudo añadir el mod: " + (e as Error).message);
     }
+  };
+
+  const handleDelete = async () => {
+    if (!toDelete) return;
+    const name = toDelete;
+    setToDelete(null);
+    try {
+      await window.api.removeMod(name);
+      setError(null);
+    } catch (e) {
+      setError(
+        "No se pudo eliminar el mod (¿está el juego abierto?): " +
+          (e as Error).message,
+      );
+    }
+    setMods(await window.api.listMods());
   };
 
   return (
@@ -139,24 +156,74 @@ export default function App() {
                 className="flex items-center justify-between rounded bg-zinc-800 px-4 py-3"
               >
                 <span>{m.name}</span>
-                <button
-                  role="switch"
-                  aria-checked={m.enabled}
-                  onClick={() => handleToggle(m.name, !m.enabled)}
-                  className={`relative h-6 w-11 rounded-full transition-colors ${
-                    m.enabled ? "bg-amber-500" : "bg-zinc-600"
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
-                      m.enabled ? "left-5" : "left-0.5"
+                <div className="flex items-center gap-4">
+                  <button
+                    onClick={() => setToDelete(m.name)}
+                    aria-label={`Eliminar ${m.name}`}
+                    title="Eliminar mod"
+                    className="rounded p-1 text-zinc-400 transition-colors hover:bg-red-500/20 hover:text-red-400"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-5 w-5"
+                    >
+                      <path d="M3 6h18" />
+                      <path d="M8 6V4h8v2" />
+                      <path d="M19 6l-1 14H6L5 6" />
+                      <path d="M10 11v6M14 11v6" />
+                    </svg>
+                  </button>
+                  <button
+                    role="switch"
+                    aria-checked={m.enabled}
+                    onClick={() => handleToggle(m.name, !m.enabled)}
+                    className={`relative h-6 w-11 rounded-full transition-colors ${
+                      m.enabled ? "bg-blue-500" : "bg-gray-600"
                     }`}
-                  />
-                </button>
+                  >
+                    <span
+                      className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
+                        m.enabled ? "left-5" : "left-0.5"
+                      }`}
+                    />
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
         </section>
+      )}
+      {toDelete && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-md rounded-lg bg-zinc-800 p-6 shadow-xl">
+            <h2 className="mb-2 text-lg font-semibold">Eliminar mod</h2>
+            <p className="mb-6 text-zinc-300">
+              Se borrará <strong>{toDelete}</strong> de la carpeta del juego y
+              se quitará de
+              <code> dide_mod.ini</code>. Esta acción no se puede deshacer.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setToDelete(null)}
+                className="rounded bg-zinc-700 px-4 py-2 hover:bg-zinc-600"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={handleDelete}
+                className="rounded bg-red-600 px-4 py-2 font-medium hover:bg-red-500"
+              >
+                Eliminar
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </main>
   );

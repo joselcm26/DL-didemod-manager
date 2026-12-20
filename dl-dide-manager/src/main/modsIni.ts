@@ -97,9 +97,28 @@ export async function addMod(
     lines.push("", "[CustomPak]");
     sec = { start: lines.length - 1, end: lines.length };
   }
-  // Insertar tras la última línea no vacía de la sección
+
   let at = sec.end;
   while (at > sec.start + 1 && lines[at - 1].trim() === "") at--;
   lines.splice(at, 0, `${prefix}${name}=1`);
   await fs.writeFile(iniPath, lines.join(eol), "utf-8");
+}
+
+// Borra el .pak de la carpeta mods y quita su línea del .ini
+export async function removeMod(
+  iniPath: string,
+  modsDir: string,
+  name: string,
+): Promise<void> {
+  // Evita rutas tipo "..\..\algo": el nombre debe ser solo un nombre de archivo
+  if (path.basename(name) !== name) throw new Error("Nombre de mod no válido");
+
+  // Primero el archivo: si el juego lo tiene bloqueado, falla aquí y el .ini queda intacto
+  await fs.rm(path.join(modsDir, name), { force: true });
+
+  await backupOnce(iniPath);
+  const { lines, eol } = await readIni(iniPath);
+  const prefix = prefixOf(modsDir);
+  const out = lines.filter((line) => parseLine(line, prefix)?.name !== name);
+  await fs.writeFile(iniPath, out.join(eol), "utf-8");
 }
