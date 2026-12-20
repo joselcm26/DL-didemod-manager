@@ -36,6 +36,9 @@ const createWindow = () => {
     },
   });
 
+  // Quita la barra de menú por defecto (File, Edit, View...) en Windows y Linux
+  mainWindow.removeMenu();
+
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
   } else {
