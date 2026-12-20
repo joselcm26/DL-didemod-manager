@@ -3,7 +3,11 @@ export {};
 declare global {
   interface Window {
     api: {
-      getConfig: () => Promise<{ gameDir: string | null }>;
+      getConfig: () => Promise<{
+        gameDir: string | null;
+        language?: "es" | "en";
+      }>;
+      setLanguage: (language: "es" | "en") => Promise<void>;
       selectFolder: () => Promise<
         | { ok: true; dir: string }
         | { ok: false; reason: "cancelled" | "invalid" }

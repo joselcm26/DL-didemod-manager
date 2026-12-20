@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld("api", {
   getGameStatus: (): Promise<any | null> => ipcRenderer.invoke("game:status"),
   installBase: (): Promise<void> => ipcRenderer.invoke("game:install-base"),
   getConfig: (): Promise<any> => ipcRenderer.invoke("config:get"),
+  setLanguage: (language: "es" | "en"): Promise<void> =>
+    ipcRenderer.invoke("config:set-language", language),
   listMods: (): Promise<any[]> => ipcRenderer.invoke("mods:list"),
   setModEnabled: (name: string, enabled: boolean): Promise<void> =>
     ipcRenderer.invoke("mods:set-enabled", name, enabled),

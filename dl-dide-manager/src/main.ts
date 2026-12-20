@@ -1,7 +1,12 @@
 import { dialog, ipcMain, app, BrowserWindow } from "electron";
 import path from "path";
 import started from "electron-squirrel-startup";
-import { loadConfig, saveConfig } from "./main/config";
+import {
+  loadConfig,
+  saveConfig,
+  getLanguage,
+  type Language,
+} from "./main/config";
 import { checkGame, installBase } from "./main/game";
 import { readMods, setModEnabled, addMod, removeMod } from "./main/modsIni";
 import { isGameFolder } from "./main/game";
@@ -33,7 +38,15 @@ const createWindow = () => {
 
 // ---- Handlers IPC (fuera de createWindow) ----
 
-ipcMain.handle("config:get", () => loadConfig());
+ipcMain.handle("config:get", async () => ({
+  ...(await loadConfig()),
+  language: await getLanguage(),
+}));
+
+ipcMain.handle("config:set-language", async (_e, language: Language) => {
+  if (language !== "es" && language !== "en") return;
+  await saveConfig({ language });
+});
 
 ipcMain.handle("game:select-folder", async () => {
   const r = await dialog.showOpenDialog({ properties: ["openDirectory"] });
@@ -79,9 +92,11 @@ ipcMain.handle(
 ipcMain.handle("mods:add", async () => {
   const { gameDir } = await loadConfig();
   if (!gameDir) return { ok: false, reason: "no-game" };
+  const filterName =
+    (await getLanguage()) === "es" ? "Mods de Dying Light" : "Dying Light mods";
   const r = await dialog.showOpenDialog({
     properties: ["openFile", "multiSelections"],
-    filters: [{ name: "Mods de Dying Light", extensions: ["pak"] }],
+    filters: [{ name: filterName, extensions: ["pak"] }],
   });
   if (r.canceled) return { ok: false, reason: "cancelled" };
   const s = await checkGame(gameDir);

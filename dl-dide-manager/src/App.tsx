@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { LANGS, useI18n } from "./i18n";
 
 type Mod = { name: string; enabled: boolean };
 type Screen = "loading" | "select" | "install" | "mods";
 
 export default function App() {
+  const { t, lang, setLang } = useI18n();
   const [screen, setScreen] = useState<Screen>("loading");
   const [mods, setMods] = useState<Mod[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -31,8 +33,7 @@ export default function App() {
     if (r.ok) {
       setError(null);
       refresh();
-    } else if (r.reason === "invalid")
-      setError("Esa carpeta no parece ser la de Dying Light.");
+    } else if (r.reason === "invalid") setError(t.invalidFolder);
   };
 
   const handleInstall = async () => {
@@ -41,7 +42,7 @@ export default function App() {
       setError(null);
       refresh();
     } catch (e) {
-      setError("No se pudieron instalar los archivos: " + (e as Error).message);
+      setError(t.installError + (e as Error).message);
     }
   };
 
@@ -52,7 +53,7 @@ export default function App() {
     try {
       await window.api.setModEnabled(name, enabled);
     } catch {
-      setError("No se pudo guardar el cambio.");
+      setError(t.saveError);
       refresh();
     }
   };
@@ -65,7 +66,7 @@ export default function App() {
         setMods(await window.api.listMods());
       }
     } catch (e) {
-      setError("No se pudo añadir el mod: " + (e as Error).message);
+      setError(t.addError + (e as Error).message);
     }
   };
 
@@ -77,62 +78,72 @@ export default function App() {
       await window.api.removeMod(name);
       setError(null);
     } catch (e) {
-      setError(
-        "No se pudo eliminar el mod (¿está el juego abierto?): " +
-          (e as Error).message,
-      );
+      setError(t.deleteError + (e as Error).message);
     }
     setMods(await window.api.listMods());
   };
 
   return (
     <main className="min-h-screen bg-zinc-900 text-zinc-100 p-8">
-      <h1 className="text-2xl font-semibold mb-6">
-        Dying Light DideMod Manager
-      </h1>
-      <span className="mb-6 block text-sm text-zinc-400">
-        Edita o añade mods con el juego cerrado.
-      </span>
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <h1 className="text-2xl font-semibold">Dying Light DideMod Manager</h1>
+        <div
+          role="group"
+          aria-label={t.language}
+          className="flex overflow-hidden rounded bg-zinc-800 text-sm"
+        >
+          {LANGS.map((l) => (
+            <button
+              key={l}
+              onClick={() => setLang(l)}
+              aria-pressed={lang === l}
+              className={`px-3 py-1 font-medium uppercase transition-colors ${
+                lang === l
+                  ? "bg-amber-500 text-black"
+                  : "text-zinc-400 hover:bg-zinc-700 hover:text-zinc-100"
+              }`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+      <span className="mb-6 block text-sm text-zinc-400">{t.subtitle}</span>
       {error && (
         <p className="mb-4 rounded bg-red-500/20 px-3 py-2 text-red-300">
           {error}
         </p>
       )}
 
-      {screen === "loading" && <p className="text-zinc-400">Cargando…</p>}
+      {screen === "loading" && <p className="text-zinc-400">{t.loading}</p>}
 
       {screen === "select" && (
         <section>
-          <p className="mb-4 text-zinc-300">
-            Selecciona la carpeta de instalación del juego.
-          </p>
+          <p className="mb-4 text-zinc-300">{t.selectPrompt}</p>
           <button
             onClick={handleSelect}
             className="rounded bg-amber-500 px-4 py-2 font-medium text-black hover:bg-amber-400"
           >
-            Elegir carpeta
+            {t.selectButton}
           </button>
         </section>
       )}
 
       {screen === "install" && (
         <section>
-          <p className="mb-4 text-zinc-300">
-            Faltan archivos necesarios (dide_mod.ini y/o dsound.dll). ¿Quieres
-            instalarlos en la carpeta del juego?
-          </p>
+          <p className="mb-4 text-zinc-300">{t.installPrompt}</p>
           <div className="flex gap-3">
             <button
               onClick={handleInstall}
               className="rounded bg-amber-500 px-4 py-2 font-medium text-black hover:bg-amber-400"
             >
-              Instalar
+              {t.installButton}
             </button>
             <button
               onClick={() => setScreen("select")}
               className="rounded bg-zinc-700 px-4 py-2 hover:bg-zinc-600"
             >
-              Cambiar carpeta
+              {t.changeFolder}
             </button>
           </div>
         </section>
@@ -140,14 +151,12 @@ export default function App() {
 
       {screen === "mods" && (
         <section>
-          {mods.length === 0 && (
-            <p className="text-zinc-400">Todavía no hay mods instalados.</p>
-          )}
+          {mods.length === 0 && <p className="text-zinc-400">{t.noMods}</p>}
           <button
             onClick={handleAdd}
             className="mb-4 rounded bg-amber-500 px-4 py-2 font-medium text-black hover:bg-amber-400"
           >
-            Añadir mod (.pak)
+            {t.addMod}
           </button>
           <ul className="space-y-2">
             {mods.map((m) => (
@@ -159,8 +168,8 @@ export default function App() {
                 <div className="flex items-center gap-4">
                   <button
                     onClick={() => setToDelete(m.name)}
-                    aria-label={`Eliminar ${m.name}`}
-                    title="Eliminar mod"
+                    aria-label={t.deleteAria(m.name)}
+                    title={t.deleteTitle}
                     className="rounded p-1 text-zinc-400 transition-colors hover:bg-red-500/20 hover:text-red-400"
                   >
                     <svg
@@ -202,24 +211,20 @@ export default function App() {
       {toDelete && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-md rounded-lg bg-zinc-800 p-6 shadow-xl">
-            <h2 className="mb-2 text-lg font-semibold">Eliminar mod</h2>
-            <p className="mb-6 text-zinc-300">
-              Se borrará <strong>{toDelete}</strong> de la carpeta del juego y
-              se quitará de
-              <code> dide_mod.ini</code>. Esta acción no se puede deshacer.
-            </p>
+            <h2 className="mb-2 text-lg font-semibold">{t.deleteModalTitle}</h2>
+            <p className="mb-6 text-zinc-300">{t.deleteModalBody(toDelete)}</p>
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setToDelete(null)}
                 className="rounded bg-zinc-700 px-4 py-2 hover:bg-zinc-600"
               >
-                Cancelar
+                {t.cancel}
               </button>
               <button
                 onClick={handleDelete}
                 className="rounded bg-red-600 px-4 py-2 font-medium hover:bg-red-500"
               >
-                Eliminar
+                {t.delete}
               </button>
             </div>
           </div>
