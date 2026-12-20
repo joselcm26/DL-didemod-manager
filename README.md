@@ -13,6 +13,9 @@ Disponible en **español** e **inglés**.
 > [!NOTE]
 > Proyecto no oficial y sin relación con Techland. *Dying Light* es una marca de Techland.
 
+> [!WARNING]
+> Usar mods en partidas online puede dar una ventaja injusta frente a otros jugadores e infringir las condiciones de uso del juego, con riesgo de que se suspenda o bloquee tu cuenta. Lee el [aviso de responsabilidad](#aviso-de-responsabilidad) antes de usar la app.
+
 ---
 
 ## Índice
@@ -26,6 +29,7 @@ Disponible en **español** e **inglés**.
 - [Solución de problemas](#solución-de-problemas)
 - [Tecnologías](#tecnologías)
 - [Desarrollo](#desarrollo)
+- [Aviso de responsabilidad](#aviso-de-responsabilidad)
 - [Créditos y licencia](#créditos-y-licencia)
 
 ---
@@ -201,6 +205,16 @@ dl-dide-manager/
 ### Añadir o cambiar textos
 
 Los textos están en [`src/i18n.tsx`](dl-dide-manager/src/i18n.tsx). El español es el idioma de referencia: si añades una clave en `es` y falta en `en`, TypeScript da error. En la interfaz se usan como `t.nombreDeLaClave`.
+
+## Aviso de responsabilidad
+
+DL DideMod Manager solo sirve para instalar DideMod y gestionar los mods que tú elijas. No incluye ningún mod ni ninguna trampa.
+
+- **Juega limpio.** La app está pensada para el modo de un jugador, o para partidas cooperativas en las que todos los jugadores estén de acuerdo. No uses mods para conseguir ventaja sobre otros jugadores sin su consentimiento ni para estropearles la partida.
+- **Riesgo de sanción.** Usar mods, sobre todo online, puede ir en contra de las condiciones de uso del juego o de la plataforma (por ejemplo, Steam) y puede acarrear sanciones como la suspensión o el bloqueo de la cuenta. Conocer y respetar esas condiciones es responsabilidad de cada usuario.
+- **Sin garantías.** El software se ofrece "tal cual", sin garantías de ningún tipo (ver [LICENSE](LICENSE)). El autor no se hace responsable del uso que se haga de esta herramienta ni de los mods instalados con ella, ni de sus consecuencias: sanciones, pérdida de progreso o daños en la instalación del juego.
+
+Antes de instalar mods, se recomienda hacer una copia de seguridad de las partidas guardadas.
 
 ## Créditos y licencia
 

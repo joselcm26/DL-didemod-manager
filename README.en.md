@@ -13,6 +13,9 @@ Available in **English** and **Spanish**.
 > [!NOTE]
 > Unofficial project, not affiliated with Techland. *Dying Light* is a trademark of Techland.
 
+> [!WARNING]
+> Using mods in online games can give you an unfair advantage over other players and may break the game's terms of use, putting your account at risk of suspension or a ban. Read the [disclaimer](#disclaimer) before using the app.
+
 ---
 
 ## Contents
@@ -26,6 +29,7 @@ Available in **English** and **Spanish**.
 - [Troubleshooting](#troubleshooting)
 - [Tech stack](#tech-stack)
 - [Development](#development)
+- [Disclaimer](#disclaimer)
 - [Credits and license](#credits-and-license)
 
 ---
@@ -201,6 +205,16 @@ dl-dide-manager/
 ### Adding or changing strings
 
 Strings live in [`src/i18n.tsx`](dl-dide-manager/src/i18n.tsx). Spanish is the reference language: if you add a key to `es` and it's missing from `en`, TypeScript reports an error. In the UI they're used as `t.keyName`.
+
+## Disclaimer
+
+DL DideMod Manager only installs DideMod and manages the mods you choose. It doesn't include any mods or cheats.
+
+- **Play fair.** The app is meant for single-player, or for co-op sessions where every player agrees. Don't use mods to gain an advantage over other players without their consent or to ruin their game.
+- **Risk of penalties.** Using mods, especially online, may go against the terms of use of the game or the platform (for example, Steam) and can lead to penalties such as account suspension or a ban. Knowing and following those terms is each user's responsibility.
+- **No warranty.** The software is provided "as is", without warranty of any kind (see [LICENSE](LICENSE)). The author isn't responsible for how this tool is used, for the mods installed with it, or for the consequences: penalties, lost progress or damage to the game installation.
+
+Back up your save games before installing mods.
 
 ## Credits and license
 
