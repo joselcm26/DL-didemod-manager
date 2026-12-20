@@ -1,5 +1,4 @@
 import type { ForgeConfig } from '@electron-forge/shared-types';
-import { MakerSquirrel } from '@electron-forge/maker-squirrel';
 import { MakerZIP } from '@electron-forge/maker-zip';
 import { MakerDeb } from '@electron-forge/maker-deb';
 import { MakerRpm } from '@electron-forge/maker-rpm';
@@ -16,8 +15,9 @@ const config: ForgeConfig = {
     extraResource: ['./resources'],
   },
   rebuildConfig: {},
+  // El instalador de Windows no se hace con Forge sino con electron-builder (NSIS),
+  // a partir de la app ya empaquetada: npm run make:win (ver electron-builder.yml).
   makers: [
-    new MakerSquirrel({ setupIcon: './resources/logo-2.ico' }),
     new MakerZIP({}, ['darwin']),
     new MakerRpm({ options: { icon: './resources/logo-2.png' } }),
     new MakerDeb({ options: { icon: './resources/logo-2.png' } }),

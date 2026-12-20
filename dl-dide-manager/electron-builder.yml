@@ -1,0 +1,33 @@
+# Instalador clásico de Windows (NSIS). Solo se usa para el instalador: la app la
+# compila y empaqueta Electron Forge, y electron-builder la toma ya hecha
+# (--prepackaged). Generarlo con: npm run make:win
+appId: com.wiru.dl-didemod-manager
+# Con --prepackaged, electron-builder no mira el .exe real: supone "<productName>.exe",
+# que es el nombre que le da Forge (no definir executableName en ninguno de los dos).
+productName: DL DideMod Manager
+copyright: Wiru
+
+directories:
+  buildResources: build # build/installer.nsh: página final y limpieza al desinstalar
+  output: out/installer
+
+win:
+  target: nsis
+  icon: resources/logo-2.ico
+
+nsis:
+  oneClick: false # asistente con páginas, no instalación de un clic
+  perMachine: false # deja elegir "solo para mí" o "para todos los usuarios"
+  allowToChangeInstallationDirectory: true
+  createStartMenuShortcut: true
+  createDesktopShortcut: false # se ofrece como casilla en la última página
+  shortcutName: DL DideMod Manager
+  uninstallDisplayName: DL DideMod Manager
+  installerIcon: resources/logo-2.ico
+  uninstallerIcon: resources/logo-2.ico
+  # Borra %APPDATA%\DL DideMod Manager al desinstalar (no al actualizar), después de
+  # que uninstall.ps1 haya leído config.json para preguntar por los archivos del juego
+  deleteAppDataOnUninstall: true
+  multiLanguageInstaller: true
+  installerLanguages: [es_ES, en_US]
+  artifactName: DL-DideMod-Manager-Setup-${version}.${ext}

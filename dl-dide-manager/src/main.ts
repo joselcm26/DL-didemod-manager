@@ -1,6 +1,5 @@
 import { dialog, ipcMain, app, BrowserWindow, shell } from "electron";
 import path from "path";
-import started from "electron-squirrel-startup";
 import {
   loadConfig,
   saveConfig,
@@ -10,11 +9,6 @@ import {
 import { checkGame, installBase } from "./main/game";
 import { readMods, setModEnabled, addMod, removeMod } from "./main/modsIni";
 import { isGameFolder } from "./main/game";
-
-// Cierra la app durante la instalación en Windows (viene de la plantilla)
-if (started) {
-  app.quit();
-}
 
 // Carpeta "resources" del proyecto (dev) o la copiada junto al ejecutable (empaquetado)
 const resourcesDir = () =>
@@ -54,7 +48,8 @@ const createWindow = () => {
     );
   }
 
-  mainWindow.webContents.openDevTools();
+  // DevTools solo en desarrollo, no en la versión instalada
+  if (!app.isPackaged) mainWindow.webContents.openDevTools();
 };
 
 // ---- Handlers IPC (fuera de createWindow) ----
