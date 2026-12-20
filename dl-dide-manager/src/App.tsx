@@ -10,15 +10,21 @@ export default function App() {
   const [mods, setMods] = useState<Mod[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<string | null>(null);
+  const [gameDir, setGameDir] = useState<string | null>(null);
 
   // Decide qué pantalla mostrar según el estado actual
   const refresh = async () => {
     const { gameDir } = await window.api.getConfig();
+    setGameDir(gameDir);
     if (!gameDir) return setScreen("select");
 
     const status = await window.api.getStatus();
-    if (!status || !status.hasIni || !status.hasDll)
-      return setScreen("install");
+    if (!status) {
+      // La carpeta guardada ya no es la del juego (movida o desinstalada)
+      setError(t.folderMissing);
+      return setScreen("select");
+    }
+    if (!status.hasIni || !status.hasDll) return setScreen("install");
 
     setMods(await window.api.listMods());
     setScreen("mods");
@@ -151,6 +157,20 @@ export default function App() {
 
       {screen === "mods" && (
         <section>
+          <div className="mb-6 flex items-center gap-3 rounded bg-zinc-800 px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-zinc-400">{t.gameFolder}</p>
+              <p className="truncate text-sm" title={gameDir ?? ""}>
+                {gameDir}
+              </p>
+            </div>
+            <button
+              onClick={handleSelect}
+              className="shrink-0 rounded bg-zinc-700 px-3 py-1.5 text-sm hover:bg-zinc-600"
+            >
+              {t.changeFolder}
+            </button>
+          </div>
           {mods.length === 0 && <p className="text-zinc-400">{t.noMods}</p>}
           <button
             onClick={handleAdd}

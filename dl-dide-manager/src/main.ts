@@ -60,7 +60,11 @@ ipcMain.handle("config:set-language", async (_e, language: Language) => {
 });
 
 ipcMain.handle("game:select-folder", async () => {
-  const r = await dialog.showOpenDialog({ properties: ["openDirectory"] });
+  const { gameDir } = await loadConfig();
+  const r = await dialog.showOpenDialog({
+    properties: ["openDirectory"],
+    defaultPath: gameDir ?? undefined, // al reubicar, abre en la carpeta actual
+  });
   if (r.canceled) return { ok: false, reason: "cancelled" };
   const dir = r.filePaths[0];
   if (!(await isGameFolder(dir))) return { ok: false, reason: "invalid" };
@@ -68,9 +72,12 @@ ipcMain.handle("game:select-folder", async () => {
   return { ok: true, dir };
 });
 
+// null si no hay carpeta o si ya no es la del juego (movida/desinstalada).
+// Se comprueba antes de checkGame, que crearía DW\mods en una ruta que ya no vale.
 ipcMain.handle("game:status", async () => {
   const { gameDir } = await loadConfig();
-  return gameDir ? checkGame(gameDir) : null;
+  if (!gameDir || !(await isGameFolder(gameDir))) return null;
+  return checkGame(gameDir);
 });
 
 ipcMain.handle("game:install-base", async () => {

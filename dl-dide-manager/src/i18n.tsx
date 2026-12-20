@@ -18,6 +18,9 @@ const es = {
   selectPrompt: "Selecciona la carpeta de instalación del juego.",
   selectButton: "Elegir carpeta",
   invalidFolder: "Esa carpeta no parece ser la de Dying Light.",
+  folderMissing:
+    "No se encuentra el juego en la carpeta guardada. ¿Se ha movido? Selecciona su nueva ubicación.",
+  gameFolder: "Carpeta del juego",
 
   installPrompt:
     "Faltan archivos necesarios (dide_mod.ini y/o dsound.dll). ¿Quieres instalarlos en la carpeta del juego?",
@@ -54,6 +57,9 @@ const en: Dict = {
   selectPrompt: "Select the game's installation folder.",
   selectButton: "Choose folder",
   invalidFolder: "That folder doesn't look like the Dying Light folder.",
+  folderMissing:
+    "The game can't be found in the saved folder. Has it been moved? Select its new location.",
+  gameFolder: "Game folder",
 
   installPrompt:
     "Required files are missing (dide_mod.ini and/or dsound.dll). Do you want to install them in the game folder?",
