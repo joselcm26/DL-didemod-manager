@@ -204,6 +204,6 @@ Created by **Wiru**.
 
 DideMod (`dsound.dll` and `dide_mod.ini`) is the work of its respective authors. This project only installs it and manages its configuration.
 
-License: **MIT**.
+License: **MIT**, see [LICENSE](LICENSE). The license covers this project's code, not the DideMod files.
 
 Bugs or ideas? Open an [issue](../../issues).
