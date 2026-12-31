@@ -1,37 +1,140 @@
-import { useEffect, useState } from "react";
-import { LANGS, useI18n } from "./i18n";
+import { useEffect, useState, type KeyboardEvent } from 'react';
+import { LANGS, useI18n } from './i18n';
 
-const REPO = "joselcm26/DL-didemod-manager";
+const REPO = 'joselcm26/DL-didemod-manager';
 const REPO_URL = `https://github.com/${REPO}`;
 
 type Mod = { name: string; enabled: boolean };
-type Screen = "loading" | "select" | "install" | "mods";
+type Screen = 'loading' | 'select' | 'install' | 'mods';
+
+// Activados arriba, conservando el orden relativo dentro de cada grupo
+const enabledFirst = (list: Mod[]) => [
+  ...list.filter((m) => m.enabled),
+  ...list.filter((m) => !m.enabled),
+];
+const sameOrder = (a: Mod[], b: Mod[]) =>
+  a.length === b.length && a.every((m, i) => m.name === b[i].name);
+const names = (list: Mod[]) => list.map((m) => m.name);
+
+function Switch({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label?: string;
+}) {
+  return (
+    <button
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+        checked ? 'bg-blue-500' : 'bg-gray-600'
+      }`}
+    >
+      <span
+        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
+          checked ? 'left-5' : 'left-0.5'
+        }`}
+      />
+    </button>
+  );
+}
 
 export default function App() {
   const { t, lang, setLang } = useI18n();
-  const [screen, setScreen] = useState<Screen>("loading");
+  const [screen, setScreen] = useState<Screen>('loading');
   const [mods, setMods] = useState<Mod[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<string | null>(null);
   const [gameDir, setGameDir] = useState<string | null>(null);
   const [showAbout, setShowAbout] = useState(false);
+  const [autoSort, setAutoSort] = useState(false);
+  // Arrastrar y soltar: mod que se arrastra y posición donde caería (0..mods.length)
+  const [dragName, setDragName] = useState<string | null>(null);
+  const [dropIndex, setDropIndex] = useState<number | null>(null);
+
+  // Lee los mods del .ini y, con "activados primero", corrige el orden si hace falta
+  const loadMods = async (auto: boolean) => {
+    const list = await window.api.listMods();
+    const sorted = auto ? enabledFirst(list) : list;
+    setMods(sorted);
+    if (!sameOrder(sorted, list)) {
+      try {
+        await window.api.reorderMods(names(sorted));
+      } catch {
+        setError(t.reorderError);
+      }
+    }
+  };
 
   // Decide qué pantalla mostrar según el estado actual
   const refresh = async () => {
-    const { gameDir } = await window.api.getConfig();
+    const { gameDir, autoSort } = await window.api.getConfig();
     setGameDir(gameDir);
-    if (!gameDir) return setScreen("select");
+    setAutoSort(autoSort);
+    if (!gameDir) return setScreen('select');
 
     const status = await window.api.getStatus();
     if (!status) {
       // La carpeta guardada ya no es la del juego (movida o desinstalada)
       setError(t.folderMissing);
-      return setScreen("select");
+      return setScreen('select');
     }
-    if (!status.hasIni || !status.hasDll) return setScreen("install");
+    if (!status.hasIni || !status.hasDll) return setScreen('install');
 
-    setMods(await window.api.listMods());
-    setScreen("mods");
+    await loadMods(autoSort);
+    setScreen('mods');
+  };
+
+  // Guarda un nuevo orden (aplicando "activados primero" si está activo)
+  const saveOrder = async (next: Mod[]) => {
+    const list = autoSort ? enabledFirst(next) : next;
+    if (sameOrder(list, mods)) return setMods(list);
+    setMods(list); // optimista
+    try {
+      await window.api.reorderMods(names(list));
+    } catch {
+      setError(t.reorderError);
+      refresh();
+    }
+  };
+
+  // Mueve el mod de la posición `from` al hueco `insertAt` (0..mods.length)
+  const moveMod = (from: number, insertAt: number) => {
+    const to = Math.max(
+      0,
+      Math.min(mods.length - 1, insertAt > from ? insertAt - 1 : insertAt),
+    );
+    if (to === from) return;
+    const next = [...mods];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    saveOrder(next);
+  };
+
+  const handleAutoSort = async (on: boolean) => {
+    setAutoSort(on);
+    try {
+      await window.api.setAutoSort(on);
+    } catch {
+      setError(t.saveError);
+    }
+    if (on) {
+      const list = enabledFirst(mods);
+      if (!sameOrder(list, mods)) {
+        setMods(list);
+        try {
+          await window.api.reorderMods(names(list));
+        } catch {
+          setError(t.reorderError);
+          refresh();
+        }
+      }
+    }
   };
 
   useEffect(() => {
@@ -43,7 +146,7 @@ export default function App() {
     if (r.ok) {
       setError(null);
       refresh();
-    } else if (r.reason === "invalid") setError(t.invalidFolder);
+    } else if (r.reason === 'invalid') setError(t.invalidFolder);
   };
 
   const handleInstall = async () => {
@@ -57,11 +160,12 @@ export default function App() {
   };
 
   const handleToggle = async (name: string, enabled: boolean) => {
-    setMods((prev) =>
-      prev.map((m) => (m.name === name ? { ...m, enabled } : m)),
-    ); // optimista
+    const next = mods.map((m) => (m.name === name ? { ...m, enabled } : m));
+    const list = autoSort ? enabledFirst(next) : next;
+    setMods(list); // optimista
     try {
       await window.api.setModEnabled(name, enabled);
+      if (!sameOrder(list, mods)) await window.api.reorderMods(names(list));
     } catch {
       setError(t.saveError);
       refresh();
@@ -73,7 +177,7 @@ export default function App() {
       const r = await window.api.addMod();
       if (r.ok) {
         setError(null);
-        setMods(await window.api.listMods());
+        await loadMods(autoSort); // los nuevos llegan activados al final
       }
     } catch (e) {
       setError(t.addError + (e as Error).message);
@@ -90,7 +194,24 @@ export default function App() {
     } catch (e) {
       setError(t.deleteError + (e as Error).message);
     }
-    setMods(await window.api.listMods());
+    await loadMods(autoSort);
+  };
+
+  const endDrag = () => {
+    setDragName(null);
+    setDropIndex(null);
+  };
+
+  // Con ↑/↓ sobre el asa se mueve el mod una posición; el foco sigue en su asa
+  const handleGripKey = (e: KeyboardEvent, index: number, name: string) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    moveMod(index, e.key === 'ArrowUp' ? index - 1 : index + 2);
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>(`[data-grip="${CSS.escape(name)}"]`)
+        ?.focus(),
+    );
   };
 
   return (
@@ -110,8 +231,8 @@ export default function App() {
                 aria-pressed={lang === l}
                 className={`px-3 py-1 font-medium uppercase transition-colors ${
                   lang === l
-                    ? "bg-amber-500 text-black"
-                    : "text-zinc-400 hover:bg-zinc-700 hover:text-zinc-100"
+                    ? 'bg-amber-500 text-black'
+                    : 'text-zinc-400 hover:bg-zinc-700 hover:text-zinc-100'
                 }`}
               >
                 {l}
@@ -148,9 +269,9 @@ export default function App() {
         </p>
       )}
 
-      {screen === "loading" && <p className="text-zinc-400">{t.loading}</p>}
+      {screen === 'loading' && <p className="text-zinc-400">{t.loading}</p>}
 
-      {screen === "select" && (
+      {screen === 'select' && (
         <section>
           <p className="mb-4 text-zinc-300">{t.selectPrompt}</p>
           <button
@@ -162,7 +283,7 @@ export default function App() {
         </section>
       )}
 
-      {screen === "install" && (
+      {screen === 'install' && (
         <section>
           <p className="mb-4 text-zinc-300">{t.installPrompt}</p>
           <div className="flex gap-3">
@@ -173,7 +294,7 @@ export default function App() {
               {t.installButton}
             </button>
             <button
-              onClick={() => setScreen("select")}
+              onClick={() => setScreen('select')}
               className="rounded bg-zinc-700 px-4 py-2 hover:bg-zinc-600"
             >
               {t.changeFolder}
@@ -182,12 +303,12 @@ export default function App() {
         </section>
       )}
 
-      {screen === "mods" && (
+      {screen === 'mods' && (
         <section>
           <div className="mb-6 flex items-center gap-3 rounded bg-zinc-800 px-4 py-3">
             <div className="min-w-0 flex-1">
               <p className="text-xs text-zinc-400">{t.gameFolder}</p>
-              <p className="truncate text-sm" title={gameDir ?? ""}>
+              <p className="truncate text-sm" title={gameDir ?? ''}>
                 {gameDir}
               </p>
             </div>
@@ -199,20 +320,100 @@ export default function App() {
             </button>
           </div>
           {mods.length === 0 && <p className="text-zinc-400">{t.noMods}</p>}
-          <button
-            onClick={handleAdd}
-            className="mb-4 rounded bg-amber-500 px-4 py-2 font-medium text-black hover:bg-amber-400"
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <button
+              onClick={handleAdd}
+              className="rounded bg-amber-500 px-4 py-2 font-medium text-black hover:bg-amber-400"
+            >
+              {t.addMod}
+            </button>
+            <label
+              title={t.autoSortHint}
+              className="flex cursor-pointer items-center gap-2 text-sm text-zinc-300"
+            >
+              {t.autoSort}
+              <Switch checked={autoSort} onChange={handleAutoSort} />
+            </label>
+          </div>
+          {mods.length > 1 && (
+            <p className="mb-3 text-xs text-zinc-500">{t.orderHint}</p>
+          )}
+          {/* El soltado se gestiona en la lista entera, para que también funcione
+              si se suelta en el hueco entre dos mods */}
+          <ul
+            className="space-y-2"
+            onDragOver={(e) => {
+              if (!dragName) return; // solo arrastres de la propia lista
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'move';
+            }}
+            onDragLeave={(e) => {
+              // al salir de la lista (no al pasar de un mod a otro) se quita el indicador
+              if (!e.currentTarget.contains(e.relatedTarget as Node))
+                setDropIndex(null);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              const from = mods.findIndex((x) => x.name === dragName);
+              if (from !== -1 && dropIndex !== null) moveMod(from, dropIndex);
+              endDrag();
+            }}
           >
-            {t.addMod}
-          </button>
-          <ul className="space-y-2">
-            {mods.map((m) => (
+            {mods.map((m, i) => (
               <li
                 key={m.name}
-                className="flex items-center justify-between rounded bg-zinc-800 px-4 py-3"
+                draggable
+                onDragStart={(e) => {
+                  setDragName(m.name);
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', m.name);
+                }}
+                onDragOver={(e) => {
+                  if (!dragName) return;
+                  // mitad superior: antes de este mod; mitad inferior: después
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setDropIndex(e.clientY > r.top + r.height / 2 ? i + 1 : i);
+                }}
+                onDragEnd={endDrag}
+                className={`relative flex items-center justify-between gap-3 rounded bg-zinc-800 py-3 pl-2 pr-4 transition-opacity ${
+                  dragName === m.name ? 'opacity-40' : ''
+                }`}
               >
-                <span>{m.name}</span>
-                <div className="flex items-center gap-4">
+                {/* línea que indica dónde caerá el mod */}
+                {dragName && dropIndex === i && (
+                  <span className="pointer-events-none absolute inset-x-0 -top-[5px] h-0.5 rounded bg-amber-400" />
+                )}
+                {dragName &&
+                  dropIndex === mods.length &&
+                  i === mods.length - 1 && (
+                    <span className="pointer-events-none absolute inset-x-0 -bottom-[5px] h-0.5 rounded bg-amber-400" />
+                  )}
+                <div className="flex min-w-0 items-center gap-2">
+                  <button
+                    data-grip={m.name}
+                    onKeyDown={(e) => handleGripKey(e, i, m.name)}
+                    aria-label={t.dragAria(m.name)}
+                    title={t.dragTitle}
+                    className="cursor-grab rounded p-1 text-zinc-500 transition-colors hover:bg-zinc-700 hover:text-zinc-200 active:cursor-grabbing"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="h-5 w-5"
+                      aria-hidden="true"
+                    >
+                      <circle cx="9" cy="6" r="1.6" />
+                      <circle cx="15" cy="6" r="1.6" />
+                      <circle cx="9" cy="12" r="1.6" />
+                      <circle cx="15" cy="12" r="1.6" />
+                      <circle cx="9" cy="18" r="1.6" />
+                      <circle cx="15" cy="18" r="1.6" />
+                    </svg>
+                  </button>
+                  <span className="truncate">{m.name}</span>
+                </div>
+                <div className="flex shrink-0 items-center gap-4">
                   <button
                     onClick={() => setToDelete(m.name)}
                     aria-label={t.deleteAria(m.name)}
@@ -235,20 +436,11 @@ export default function App() {
                       <path d="M10 11v6M14 11v6" />
                     </svg>
                   </button>
-                  <button
-                    role="switch"
-                    aria-checked={m.enabled}
-                    onClick={() => handleToggle(m.name, !m.enabled)}
-                    className={`relative h-6 w-11 rounded-full transition-colors ${
-                      m.enabled ? "bg-blue-500" : "bg-gray-600"
-                    }`}
-                  >
-                    <span
-                      className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
-                        m.enabled ? "left-5" : "left-0.5"
-                      }`}
-                    />
-                  </button>
+                  <Switch
+                    checked={m.enabled}
+                    label={m.name}
+                    onChange={(on) => handleToggle(m.name, on)}
+                  />
                 </div>
               </li>
             ))}
@@ -296,7 +488,9 @@ export default function App() {
               Dying Light DideMod Manager
             </p>
             <p className="mb-2 text-zinc-300">
-              {t.aboutCreatedBy(<strong className="text-zinc-100">Wiru</strong>)}
+              {t.aboutCreatedBy(
+                <strong className="text-zinc-100">Wiru</strong>,
+              )}
             </p>
             <p className="mb-4 text-zinc-300">{t.aboutOpenSource}</p>
             <a

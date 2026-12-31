@@ -5,12 +5,15 @@ declare global {
     api: {
       getConfig: () => Promise<{
         gameDir: string | null;
-        language?: "es" | "en";
+        language?: 'es' | 'en';
+        autoSort: boolean;
       }>;
-      setLanguage: (language: "es" | "en") => Promise<void>;
+      setLanguage: (language: 'es' | 'en') => Promise<void>;
+      setAutoSort: (autoSort: boolean) => Promise<void>;
+      reorderMods: (order: string[]) => Promise<void>;
       selectFolder: () => Promise<
         | { ok: true; dir: string }
-        | { ok: false; reason: "cancelled" | "invalid" }
+        | { ok: false; reason: 'cancelled' | 'invalid' }
       >;
       getStatus: () => Promise<{ hasIni: boolean; hasDll: boolean } | null>;
       installBase: () => Promise<void>;

@@ -7,7 +7,7 @@ Gestor de escritorio para los mods de **Dying Light** que se cargan con **DideMo
 Disponible en **español** e **inglés**.
 
 <p align="center">
-  <img src="dl-dide-manager/docs/screenshot-app-example-1.png" alt="Ventana de DL DideMod Manager con la carpeta del juego y la lista de mods, cada uno con su interruptor y botón de eliminar" width="450">
+  <img src="dl-dide-manager/docs/screenshot-app-example-1.png" alt="Ventana de DL DideMod Manager con la carpeta del juego, la opción Activados primero y la lista de mods en orden de carga, cada uno con su asa para arrastrar, su interruptor y botón de eliminar" width="450">
 </p>
 
 > [!NOTE]
@@ -42,6 +42,8 @@ DideMod carga mods de Dying Light mediante un `dsound.dll` y un archivo de confi
 - **Instala DideMod.** Si faltan `dsound.dll` o `dide_mod.ini`, los copia en la carpeta del juego. Nunca sobrescribe archivos que ya existan.
 - **Lista los mods** registrados en `dide_mod.ini`.
 - **Activa y desactiva mods** con un interruptor.
+- **Cambia el orden de carga** arrastrando los mods. El orden de la lista es el orden en que DideMod los carga.
+- **Coloca los activados primero.** Con la opción *Activados primero*, los mods activados se mantienen siempre al principio de la lista. DideMod puede fallar si hay mods activados por debajo de otros desactivados.
 - **Añade mods.** Eliges uno o varios `.pak`, se copian a `DW\mods` y quedan registrados y activados.
 - **Elimina mods.** Pide confirmación, borra el `.pak` y quita su línea del `.ini`.
 - **Cambia la carpeta del juego** en cualquier momento. Si mueves o reinstalas el juego, la app lo detecta y te pide la nueva ubicación.
@@ -85,6 +87,8 @@ En modo silencioso no se crea el acceso directo del escritorio.
 4. En la pantalla de mods:
    - **Añadir mod (.pak):** puedes seleccionar varios a la vez.
    - **Interruptor:** activa o desactiva el mod. Se guarda al momento.
+   - **Asa (⋮⋮):** arrastra el mod para cambiar el orden de carga. Con el teclado, selecciona el asa y usa las flechas ↑ ↓.
+   - **Activados primero:** mantiene los mods activados al principio. Se recomienda dejarlo activado.
    - **Papelera:** elimina el mod de la carpeta del juego, previa confirmación.
    - **Cambiar carpeta:** apunta a otra instalación del juego.
 5. Abre el juego: DideMod cargará los mods activos.
@@ -115,13 +119,13 @@ La pregunta no aparece si la carpeta del juego guardada ya no existe, ni en una 
 
 | Ubicación | Archivo | Qué es |
 | --- | --- | --- |
-| `%AppData%\DL DideMod Manager\` | `config.json` | Carpeta del juego e idioma elegidos |
+| `%AppData%\DL DideMod Manager\` | `config.json` | Carpeta del juego, idioma y opción *Activados primero* |
 | `%AppData%\DL DideMod Manager\` | `Cache`, `GPUCache`, … | Caché interna de Electron |
 | Carpeta del juego | `dsound.dll`, `dide_mod.ini` | DideMod, copiados al pulsar **Instalar** |
 | Carpeta del juego | `dide_mod.ini.bak` | Copia del `.ini` antes de la primera modificación |
 | Carpeta del juego | `DW\mods\*.pak` | Mods añadidos desde la app |
 
-La app no modifica ningún otro archivo del juego. En `dide_mod.ini` solo toca las líneas de `[CustomPak]` que corresponden a `DW\mods`; los comentarios y el resto de secciones se mantienen.
+La app no modifica ningún otro archivo del juego. En `dide_mod.ini` solo toca las líneas de `[CustomPak]` que corresponden a `DW\mods`; los comentarios y el resto de secciones se mantienen. Al reordenar, solo se intercambian entre sí las líneas de los mods.
 
 ## Solución de problemas
 
@@ -130,7 +134,7 @@ La app no modifica ningún otro archivo del juego. En `dide_mod.ini` solo toca l
 | *"Esa carpeta no parece ser la de Dying Light"* | Selecciona la carpeta raíz del juego, la que contiene `DW` y `DyingLightGame.exe`, no una subcarpeta. |
 | *"No se pudo eliminar el mod (¿está el juego abierto?)"* | Cierra el juego (y el launcher, si lo hay) e inténtalo de nuevo. |
 | *"No se encuentra el juego en la carpeta guardada"* | El juego se ha movido o desinstalado. Elige su nueva ubicación. |
-| Un mod no se carga en el juego | Comprueba que está activado en la app y que `dsound.dll` y `dide_mod.ini` existen en la carpeta del juego. Si has editado el `.ini` a mano, restaura `dide_mod.ini.bak`. |
+| Un mod no se carga en el juego | Comprueba que está activado en la app y que `dsound.dll` y `dide_mod.ini` existen en la carpeta del juego. Activa *Activados primero* o arrastra los mods activados por encima de los desactivados. Si has editado el `.ini` a mano, restaura `dide_mod.ini.bak`. |
 | SmartScreen bloquea el instalador | Es normal en instaladores sin firma: **Más información → Ejecutar de todas formas**. |
 
 ## Tecnologías

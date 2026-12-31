@@ -7,7 +7,7 @@ Desktop manager for **Dying Light** mods loaded with **DideMod**. Install DideMo
 Available in **English** and **Spanish**.
 
 <p align="center">
-  <img src="dl-dide-manager/docs/screenshot-app-example-en-1.png" alt="DL DideMod Manager window showing the game folder and the mod list, each mod with its toggle and delete button" width="450">
+  <img src="dl-dide-manager/docs/screenshot-app-example-en-1.png" alt="DL DideMod Manager window showing the game folder, the Enabled first option and the mod list in load order, each mod with its drag handle, toggle and delete button" width="450">
 </p>
 
 > [!NOTE]
@@ -42,6 +42,8 @@ DideMod loads Dying Light mods through a `dsound.dll` and a configuration file, 
 - **Installs DideMod.** If `dsound.dll` or `dide_mod.ini` is missing, it copies them into the game folder. It never overwrites existing files.
 - **Lists the mods** registered in `dide_mod.ini`.
 - **Enables and disables mods** with a toggle.
+- **Changes the load order** by dragging mods. The list order is the order in which DideMod loads them.
+- **Keeps enabled mods first.** With the *Enabled first* option, enabled mods always stay at the top of the list. DideMod can fail if enabled mods sit below disabled ones.
 - **Adds mods.** Pick one or more `.pak` files; they are copied to `DW\mods`, registered and enabled.
 - **Deletes mods.** It asks for confirmation, deletes the `.pak` and removes its line from the `.ini`.
 - **Changes the game folder** at any time. If you move or reinstall the game, the app notices and asks for the new location.
@@ -85,6 +87,8 @@ Silent mode doesn't create the desktop shortcut.
 4. On the mods screen:
    - **Add mod (.pak):** you can select several at once.
    - **Toggle:** enables or disables the mod. It's saved immediately.
+   - **Handle (⋮⋮):** drag the mod to change the load order. With the keyboard, focus the handle and use the ↑ ↓ arrow keys.
+   - **Enabled first:** keeps enabled mods at the top. Leaving it on is recommended.
    - **Trash can:** deletes the mod from the game folder, after confirmation.
    - **Change folder:** points to another game installation.
 5. Start the game: DideMod will load the enabled mods.
@@ -115,13 +119,13 @@ The question isn't shown if the saved game folder no longer exists, or during a 
 
 | Location | File | What it is |
 | --- | --- | --- |
-| `%AppData%\DL DideMod Manager\` | `config.json` | Chosen game folder and language |
+| `%AppData%\DL DideMod Manager\` | `config.json` | Chosen game folder, language and *Enabled first* option |
 | `%AppData%\DL DideMod Manager\` | `Cache`, `GPUCache`, … | Electron's internal cache |
 | Game folder | `dsound.dll`, `dide_mod.ini` | DideMod, copied when you click **Install** |
 | Game folder | `dide_mod.ini.bak` | Copy of the `.ini` taken before the first change |
 | Game folder | `DW\mods\*.pak` | Mods added from the app |
 
-The app doesn't modify any other game file. In `dide_mod.ini` it only touches the `[CustomPak]` lines that point to `DW\mods`; comments and other sections are left as they are.
+The app doesn't modify any other game file. In `dide_mod.ini` it only touches the `[CustomPak]` lines that point to `DW\mods`; comments and other sections are left as they are. When reordering, only the mod lines are swapped with each other.
 
 ## Troubleshooting
 
@@ -130,7 +134,7 @@ The app doesn't modify any other game file. In `dide_mod.ini` it only touches th
 | *"That folder doesn't look like the Dying Light folder"* | Select the game's root folder, the one containing `DW` and `DyingLightGame.exe`, not a subfolder. |
 | *"Couldn't delete the mod (is the game running?)"* | Close the game (and its launcher, if any) and try again. |
 | *"The game can't be found in the saved folder"* | The game has been moved or uninstalled. Choose its new location. |
-| A mod doesn't load in the game | Check that it's enabled in the app and that `dsound.dll` and `dide_mod.ini` exist in the game folder. If you edited the `.ini` by hand, restore `dide_mod.ini.bak`. |
+| A mod doesn't load in the game | Check that it's enabled in the app and that `dsound.dll` and `dide_mod.ini` exist in the game folder. Turn on *Enabled first*, or drag enabled mods above disabled ones. If you edited the `.ini` by hand, restore `dide_mod.ini.bak`. |
 | SmartScreen blocks the installer | Normal for unsigned installers: **More info → Run anyway**. |
 
 ## Tech stack
